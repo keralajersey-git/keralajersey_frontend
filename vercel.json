@@ -1,4 +1,19 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.keralajersey.in"
+        }
+      ],
+      "destination": "https://keralajersey.in/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/",
@@ -46,10 +61,5 @@
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/"
-    }
-  ]
+  "rewrites": [{ "source": "/admin", "destination": "/" }]
 }

@@ -236,7 +236,7 @@ const Products = ({ externalFilter, setExternalFilter }) => {
                         alt={`${product.title} ${productImageType(product)}`}
                         loading="lazy"
                         decoding="async"
-                        mobileSize="md"
+                        mobileSize="sm"
                         className="w-full h-full object-cover"
                       />
                     ) : (

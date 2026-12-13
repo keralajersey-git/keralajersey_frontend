@@ -112,7 +112,7 @@ export default function ProductPage() {
       </nav>
       <article className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 md:grid-cols-2">
         <div className="space-y-4">
-          {productImages[0] && <div className={`${productImageAspect} overflow-hidden rounded-lg bg-white`}><ResponsiveProductImage className="h-full w-full object-contain" src={productImages[0]} alt={`${currentProduct.title.trim()} ${productImageType(currentProduct)}`} fetchPriority="high" loading="eager" decoding="async" mobileSize="lg" /></div>}
+          {productImages[0] && <div className={`${productImageAspect} overflow-hidden rounded-lg bg-white`}><ResponsiveProductImage className="h-full w-full object-contain" src={productImages[0]} alt={`${currentProduct.title.trim()} ${productImageType(currentProduct)}`} fetchPriority="high" loading="eager" decoding="async" mobileSize="md" /></div>}
           <div className="grid grid-cols-2 gap-4">{productImages.slice(1).map((image) => <div key={image} className={`${productImageAspect} overflow-hidden rounded-lg bg-white`}><ResponsiveProductImage className="h-full w-full object-contain" src={image} alt={`${currentProduct.title.trim()} ${isJacket ? "jacket" : "jersey"} detail`} loading="lazy" fetchPriority="low" decoding="async" mobileSize="md" /></div>)}</div>
         </div>
         <div className="self-start md:sticky md:top-8">

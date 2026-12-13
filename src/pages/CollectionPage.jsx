@@ -173,7 +173,7 @@ export default function CollectionPage() {
                     alt={`${product.title} ${productImageType(product)}`}
                     loading="lazy"
                     decoding="async"
-                    mobileSize="md"
+                    mobileSize="sm"
                     className="aspect-square w-full object-cover"
                   />
                 </Link>

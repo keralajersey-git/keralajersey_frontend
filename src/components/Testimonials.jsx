@@ -62,6 +62,7 @@ const testimonials = [
 const firstColumn = testimonials;
 const secondColumn = [...testimonials.slice(3), ...testimonials.slice(0, 3)];
 const thirdColumn = [...testimonials.slice(6), ...testimonials.slice(0, 6)];
+const avatarImage = (image) => image.replace(/\/(?:736x|1200x)\//, "/236x/");
 
 const getColumnCount = () => {
     if (typeof window === "undefined") return 1;
@@ -110,7 +111,7 @@ const TestimonialsColumn = ({ testimonials, duration }) => {
                                             <img
                                                 width={40}
                                                 height={40}
-                                                src={image}
+                                                src={avatarImage(image)}
                                                 loading="lazy"
                                                 decoding="async"
                                                 alt={`Avatar of ${name}`}
@@ -193,7 +194,7 @@ export default function Testimonials() {
                                 className="w-10 h-10 rounded-full border-2 border-white object-cover"
                             />
                             <img
-                                src="https://i.pinimg.com/1200x/b7/c1/31/b7c131d008da508abbe765b5c2d49114.jpg"
+                                src="https://i.pinimg.com/236x/b7/c1/31/b7c131d008da508abbe765b5c2d49114.jpg"
                                 width={40}
                                 height={40}
                                 loading="lazy"

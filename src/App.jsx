@@ -1,10 +1,34 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Home from './pages/Home';
 
 const Admin = lazy(() => import('./pages/Admin'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 const CollectionPage = lazy(() => import('./pages/CollectionPage'));
+
+function NotFound() {
+  useEffect(() => {
+    document.title = 'Page Not Found | Kerala Jersey';
+    let robots = document.head.querySelector('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.name = 'robots';
+      document.head.appendChild(robots);
+    }
+    robots.content = 'noindex, nofollow';
+  }, []);
+
+  return (
+    <main className="min-h-screen bg-[#faf7f2] px-6 py-24 text-center text-gray-900">
+      <p className="text-sm font-bold uppercase tracking-[0.2em] text-gray-500">Kerala Jersey</p>
+      <h1 className="mt-4 text-4xl font-black">Page not found</h1>
+      <p className="mt-3 text-gray-600">The page may have moved or is no longer available.</p>
+      <Link className="mt-8 inline-block rounded-lg bg-gray-900 px-6 py-3 font-semibold text-white" to="/">
+        Return to the shop
+      </Link>
+    </main>
+  );
+}
 
 function App() {
   return (
@@ -25,6 +49,7 @@ function App() {
               <Route path="/products/:slug/:id" element={<ProductPage />} />
               <Route path="/collections/:categorySlug" element={<CollectionPage />} />
               <Route path="/admin" element={<Admin />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </div>

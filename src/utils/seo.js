@@ -25,8 +25,8 @@ export const imgpileVariantUrl = (imageUrl, size) => {
   if (!["xs", "sm", "md", "lg", "xl"].includes(size)) return null;
   try {
     const url = new URL(imageUrl);
-    const match = url.pathname.match(/^\/f\/([^/]+)\.(jpe?g|png|webp)$/i);
-    if (url.protocol !== "https:" || url.hostname !== "cdn.imgpile.com" || url.username || url.password || !match || /_(?:xs|sm|md|lg|xl)$/i.test(match[1])) return null;
+    const match = url.pathname.match(/^\/f\/([^/]+?)(?:_(?:xs|sm|md|lg|xl))?\.(jpe?g|png|webp)$/i);
+    if (url.protocol !== "https:" || url.hostname !== "cdn.imgpile.com" || url.username || url.password || !match) return null;
     url.pathname = `/f/${match[1]}_${size}.${match[2]}`;
     return url.href;
   } catch {
