@@ -433,17 +433,6 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
 
                 <div className="h-px bg-gradient-to-r from-gray-200 via-gray-300 to-gray-200 mb-6"></div>
 
-                {product.description && (
-                  <div className="mb-6">
-                    <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
-                      Description
-                    </h3>
-                    <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">
-                      {product.description}
-                    </p>
-                  </div>
-                )}
-
                 {product.available_sizes &&
                   product.available_sizes.length > 0 && (
                     <div className="mb-8">
@@ -484,6 +473,17 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
                       </AnimatePresence>
                     </div>
                   )}
+
+                {product.description && (
+                  <div className="mb-6">
+                    <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
+                      Description
+                    </h3>
+                    <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">
+                      {product.description}
+                    </p>
+                  </div>
+                )}
 
                   {/* Customer Reviews */}
                   <div className="mb-8">
