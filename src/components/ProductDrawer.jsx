@@ -596,7 +596,7 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
                   alt="WhatsApp"
                   className="w-5 h-5"
                 />
-                Order Now
+                Order through WhatsApp
               </button>
             </div>
           </Motion.div>
