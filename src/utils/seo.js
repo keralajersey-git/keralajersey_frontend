@@ -45,10 +45,10 @@ export const slugify = (value = "") =>
 
 export const productPath = (product) => {
   const id = product?.$id || product?.id;
-  return id ? `/products/${slugify(product.title)}/${encodeURIComponent(id)}` : "/";
+  return id ? `/products/${slugify(product.title)}/${encodeURIComponent(id)}/` : "/";
 };
 
-export const collectionPath = (category) => `/collections/${slugify(category)}`;
+export const collectionPath = (category) => `/collections/${slugify(category)}/`;
 
 export const isRetroProduct = (product) =>
   String(product?.category || "").toLowerCase() === "top-quality" &&
