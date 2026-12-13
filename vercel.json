@@ -3,13 +3,7 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.keralajersey.in"
-        }
-      ],
+      "source": "https://www.keralajersey.in/:path*",
       "destination": "https://keralajersey.in/:path*",
       "permanent": true
     }
@@ -52,7 +46,7 @@
       ]
     },
     {
-      "source": "/admin",
+      "source": "/admin/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -61,5 +55,5 @@
       ]
     }
   ],
-  "rewrites": [{ "source": "/admin", "destination": "/" }]
+  "rewrites": [{ "source": "/admin/:path*", "destination": "/index.html" }]
 }
