@@ -165,4 +165,21 @@ const xmlEscape = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt
 const urlEntries = [...sitemapUrls].sort().map((url) => `  <url><loc>${xmlEscape(url)}</loc></url>`).join("\n");
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries}\n</urlset>\n`;
 await writeFile(path.join(distDir, "sitemap.xml"), sitemap);
+
+// Client-only route shell. Production is served by Cloudflare Pages, which ignores
+// vercel.json (so its /admin rewrite never runs) and only falls back to 404.html when
+// no asset matches. Emitting a real admin/index.html serves both /admin and /admin/.
+// A _redirects rule is not an option: Cloudflare rejects "/admin/* /index.html 200"
+// as an infinite loop, and a broad catch-all would shadow the prerendered pages above.
+let adminHtml = baseHtml;
+adminHtml = adminHtml.replace(/<style id="initial-home-shell-styles">[\s\S]*?<\/style>/i, "");
+adminHtml = adminHtml.replace(/<div id="root">[\s\S]*?<\/div>/i, '<div id="root"></div>');
+adminHtml = adminHtml.replace(/<title>[\s\S]*?<\/title>/i, "<title>Admin | Kerala Jersey</title>");
+if (/<meta\s+name="robots"[^>]*>/i.test(adminHtml)) {
+  adminHtml = adminHtml.replace(/<meta\s+name="robots"[^>]*>/i, '<meta name="robots" content="noindex, nofollow" />');
+} else {
+  adminHtml = adminHtml.replace("</head>", '  <meta name="robots" content="noindex, nofollow" />\n  </head>');
+}
+await mkdir(path.join(distDir, "admin"), { recursive: true });
+await writeFile(path.join(distDir, "admin", "index.html"), adminHtml);
 console.log(`Generated ${generatedProductPages} product pages, ${CATEGORIES.filter((item) => item.id).length + 1} collection pages, and a ${sitemapUrls.size}-URL sitemap.`);
