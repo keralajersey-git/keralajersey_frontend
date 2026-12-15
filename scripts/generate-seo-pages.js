@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { CATEGORIES } from "../src/constants/categories.js";
+import { CLIENT_ONLY_ROUTES } from "../src/constants/routes.js";
 import { collectionPath, productPath, SITE_ORIGIN, slugify, RETRO_COLLECTION, isRetroProduct, isJacketProduct, retroProductTitle, retroProductDescription, jacketProductDescription, collectionHeading, collectionTitle, collectionDescription, collectionCategoryLabel, productImageType, imgpileVariantUrl } from "../src/utils/seo.js";
 
 const root = process.cwd();
@@ -171,15 +172,22 @@ await writeFile(path.join(distDir, "sitemap.xml"), sitemap);
 // no asset matches. Emitting a real admin/index.html serves both /admin and /admin/.
 // A _redirects rule is not an option: Cloudflare rejects "/admin/* /index.html 200"
 // as an infinite loop, and a broad catch-all would shadow the prerendered pages above.
-let adminHtml = baseHtml;
-adminHtml = adminHtml.replace(/<style id="initial-home-shell-styles">[\s\S]*?<\/style>/i, "");
-adminHtml = adminHtml.replace(/<div id="root">[\s\S]*?<\/div>/i, '<div id="root"></div>');
-adminHtml = adminHtml.replace(/<title>[\s\S]*?<\/title>/i, "<title>Admin | Kerala Jersey</title>");
-if (/<meta\s+name="robots"[^>]*>/i.test(adminHtml)) {
-  adminHtml = adminHtml.replace(/<meta\s+name="robots"[^>]*>/i, '<meta name="robots" content="noindex, nofollow" />');
-} else {
-  adminHtml = adminHtml.replace("</head>", '  <meta name="robots" content="noindex, nofollow" />\n  </head>');
+// One shell file per client-only route, driven by src/constants/routes.js so a new
+// client route cannot silently 404 in production.
+for (const route of CLIENT_ONLY_ROUTES) {
+  let html = baseHtml;
+  html = html.replace(/<style id="initial-home-shell-styles">[\s\S]*?<\/style>/i, "");
+  html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, '<div id="root"></div>');
+  if (route.title) html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`);
+  if (route.robots) {
+    const robotsTag = `<meta name="robots" content="${escapeHtml(route.robots)}" />`;
+    html = /<meta\s+name="robots"[^>]*>/i.test(html)
+      ? html.replace(/<meta\s+name="robots"[^>]*>/i, robotsTag)
+      : html.replace("</head>", `  ${robotsTag}\n  </head>`);
+  }
+  const file = path.join(distDir, route.output);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, html);
+  console.log(`Generated shell page for ${route.path} -> ${route.output}`);
 }
-await mkdir(path.join(distDir, "admin"), { recursive: true });
-await writeFile(path.join(distDir, "admin", "index.html"), adminHtml);
 console.log(`Generated ${generatedProductPages} product pages, ${CATEGORIES.filter((item) => item.id).length + 1} collection pages, and a ${sitemapUrls.size}-URL sitemap.`);

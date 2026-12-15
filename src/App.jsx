@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Home from './pages/Home';
+import { APP_ROUTES } from './constants/routes';
 
 const Admin = lazy(() => import('./pages/Admin'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
@@ -30,6 +31,13 @@ function NotFound() {
   );
 }
 
+const ROUTE_ELEMENTS = {
+  '/': <Home />,
+  '/products/:slug/:id': <ProductPage />,
+  '/collections/:categorySlug': <CollectionPage />,
+  '/admin': <Admin />,
+};
+
 function App() {
   return (
     <Router>
@@ -45,10 +53,12 @@ function App() {
         <div className="relative z-10 overflow-x-hidden w-full max-w-screen">
           <Suspense fallback={<main className="min-h-screen p-8 text-gray-700">Loading page…</main>}>
             <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/products/:slug/:id" element={<ProductPage />} />
-              <Route path="/collections/:categorySlug" element={<CollectionPage />} />
-              <Route path="/admin" element={<Admin />} />
+              {/* Routes come from src/constants/routes.js so that every URL in the app
+                  also gets a real file in dist/. Adding a <Route> here by hand would
+                  break production routing on Cloudflare Pages. */}
+              {APP_ROUTES.map((route) => (
+                <Route key={route.path} path={route.path} element={ROUTE_ELEMENTS[route.path]} />
+              ))}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
