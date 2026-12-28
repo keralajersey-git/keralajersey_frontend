@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { CATEGORIES } from "../src/constants/categories.js";
@@ -80,8 +80,25 @@ const baseHtml = await readFile(builtIndexPath, "utf8");
 const stylesheetTag = baseHtml.match(/<link\b(?=[^>]*\brel=["']stylesheet["'])[^>]*>/i)?.[0];
 const stylesheetHref = stylesheetTag?.match(/\bhref=["']([^"']+)["']/i)?.[1];
 if (!stylesheetTag || !stylesheetHref) throw new Error("Unable to optimize the homepage: built stylesheet link was not found.");
+const entryScriptTag = baseHtml.match(/<script\b(?=[^>]*\btype=["']module["'])[^>]*><\/script>/i)?.[0];
+const entryScriptHref = entryScriptTag?.match(/\bsrc=["']([^"']+\.js)["']/i)?.[1];
+if (!entryScriptTag || !entryScriptHref) throw new Error("Unable to optimize the homepage: built entry script was not found.");
+const assetDir = path.join(distDir, "assets");
+const assetFiles = await readdir(assetDir);
+const homeChunk = assetFiles.find((name) => /^Home-[\w-]+\.js$/.test(name));
+if (!homeChunk) throw new Error("Unable to optimize the homepage: Home route chunk was not found.");
+const homeSource = await readFile(path.join(assetDir, homeChunk), "utf8");
+const homeDependencies = [...homeSource.matchAll(/\bfrom["']\.\/([^"']+\.js)["']/g)]
+  .map((match) => match[1])
+  .filter((name) => name !== path.posix.basename(entryScriptHref));
+const homepageModulePreloads = [...new Set([homeChunk, ...homeDependencies])]
+  .map((name) => `<link rel="modulepreload" href="/assets/${escapeHtml(name)}" crossorigin fetchpriority="low">`)
+  .join("\n    ");
 const homepageStylesheet = `<link rel="preload" as="style" href="${escapeHtml(stylesheetHref)}" fetchpriority="high" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="${escapeHtml(stylesheetHref)}"></noscript>`;
-await writeFile(builtIndexPath, baseHtml.replace(stylesheetTag, homepageStylesheet), "utf8");
+const homepageHtml = baseHtml
+  .replace(stylesheetTag, homepageStylesheet)
+  .replace(entryScriptTag, `${homepageModulePreloads}\n    ${entryScriptTag}`);
+await writeFile(builtIndexPath, homepageHtml, "utf8");
 const apiUrl = await getApiUrl();
 const products = await getProducts(apiUrl);
 const localProductImages = new Map();
