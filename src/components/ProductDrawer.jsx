@@ -7,6 +7,7 @@ import { productImageType } from "../utils/seo";
 const ProductDrawer = ({ product, isOpen, onClose }) => {
   const [selectedSize, setSelectedSize] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isImageZoomed, setIsImageZoomed] = useState(false);
   const [sizeError, setSizeError] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
@@ -17,6 +18,7 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const drawerPanelRef = useRef(null);
   const imageSwipeStartRef = useRef(null);
+  const lastImageTapRef = useRef(0);
 
   const API_URL = (
     import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
@@ -97,6 +99,8 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
 
   useEffect(() => {
     setCurrentImageIndex(0);
+    setIsImageZoomed(false);
+    lastImageTapRef.current = 0;
     setSelectedSize(null);
     setSizeError(false);
     if (product) {
@@ -158,10 +162,14 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
     : [];
 
   const goToNextImage = () => {
+    setIsImageZoomed(false);
+    lastImageTapRef.current = 0;
     setCurrentImageIndex((prev) => (prev + 1) % images.length);
   };
 
   const goToPrevImage = () => {
+    setIsImageZoomed(false);
+    lastImageTapRef.current = 0;
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
@@ -255,7 +263,7 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
                   className="relative w-full aspect-[4/3] flex items-center justify-center overflow-hidden"
                   style={{ touchAction: "pan-y" }}
                   onPointerDown={(event) => {
-                    if (images.length < 2 || event.button > 0) return;
+                    if (event.button > 0) return;
                     imageSwipeStartRef.current = {
                       pointerId: event.pointerId,
                       x: event.clientX,
@@ -269,6 +277,18 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
                     if (!start || start.pointerId !== event.pointerId) return;
                     const deltaX = event.clientX - start.x;
                     const deltaY = event.clientY - start.y;
+                    if (event.target.closest("button")) return;
+                    if (Math.abs(deltaX) < 14 && Math.abs(deltaY) < 14) {
+                      const now = Date.now();
+                      if (now - lastImageTapRef.current < 350) {
+                        lastImageTapRef.current = 0;
+                        setIsImageZoomed((zoomed) => !zoomed);
+                      } else {
+                        lastImageTapRef.current = now;
+                      }
+                      return;
+                    }
+                    if (isImageZoomed) return;
                     if (Math.abs(deltaX) < 60 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
                     if (deltaX < 0) goToNextImage();
                     else goToPrevImage();
@@ -283,9 +303,13 @@ const ProductDrawer = ({ product, isOpen, onClose }) => {
                         src={images[currentImageIndex]}
                         alt={`${product.title} ${productImageType(product)} - image ${currentImageIndex + 1}`}
                         draggable={false}
-                        className="w-full h-full object-contain select-none"
-                        style={{ cursor: images.length > 1 ? "grab" : "default" }}
+                        className={`w-full h-full object-contain select-none transition-transform duration-200 ${isImageZoomed ? "scale-150" : "scale-100"}`}
+                        style={{ cursor: isImageZoomed ? "zoom-out" : "zoom-in", touchAction: "pan-y" }}
                       />
+
+                      <div className="absolute bottom-3 left-3 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white pointer-events-none">
+                        {isImageZoomed ? "Double tap to fit" : "Double tap to zoom"}
+                      </div>
 
                       <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent pointer-events-none"></div>
                       <div className="absolute inset-0 border-8 border-transparent pointer-events-none"></div>
