@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ResponsiveProductImage from "../components/ResponsiveProductImage";
 import { CATEGORIES } from "../constants/categories";
@@ -53,6 +53,11 @@ export default function CollectionPage() {
   const initialCollection = initialCollectionData?.collectionId === category?.id
     ? initialCollectionData
     : null;
+  const cachedLocalImages = useMemo(() => new Map(
+    (initialCollectionData?.items ?? [])
+      .filter((product) => product.localPrimaryImage && product.localPrimaryImageSource === product.image1)
+      .map((product) => [String(product.$id || product.id), { source: product.image1, image: product.localPrimaryImage }]),
+  ), [initialCollectionData]);
   const [products, setProducts] = useState(() => initialCollection?.items ?? []);
   const [loadedCategoryId, setLoadedCategoryId] = useState(() => initialCollection?.collectionId ?? null);
   const [failedCategoryId, setFailedCategoryId] = useState(null);
@@ -90,7 +95,14 @@ export default function CollectionPage() {
         );
         if (!response.ok) throw new Error("Unable to load collection");
         const firstPage = await response.json();
-        const items = Array.isArray(firstPage.items) ? firstPage.items : [];
+        const items = Array.isArray(firstPage.items)
+          ? firstPage.items.map((product) => {
+            const cached = cachedLocalImages.get(String(product.$id || product.id));
+            return cached?.source === product.image1
+              ? { ...product, localPrimaryImage: cached.image, localPrimaryImageSource: cached.source }
+              : product;
+          })
+          : [];
         if (!active || requestId !== requestIdRef.current) return;
 
         setProducts(isRetroCollection ? items.filter(isRetroProduct) : items);
@@ -114,7 +126,7 @@ export default function CollectionPage() {
     return () => {
       active = false;
     };
-  }, [category, isRetroCollection, initialCollectionData]);
+  }, [category, isRetroCollection, initialCollectionData, cachedLocalImages]);
 
   const handleLoadMore = async () => {
     if (!category || loadingMore || currentPage >= totalPages) return;
@@ -191,6 +203,7 @@ export default function CollectionPage() {
                   <ResponsiveProductImage
                     src={product.image1}
                     alt={`${product.title} ${productImageType(product)}`}
+                    mobileSrc={index < 4 && product.localPrimaryImageSource === product.image1 ? product.localPrimaryImage : undefined}
                     loading={index < 4 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}
                     decoding="async"

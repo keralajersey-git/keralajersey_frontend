@@ -125,6 +125,12 @@ await Promise.all(Array.from({ length: 12 }, async () => {
   }
 }));
 console.log(`Cached ${localProductImages.size} of ${primaryImageUrls.length} lead product images on the site.`);
+const attachLocalLeadImages = (items) => items.map((product) => {
+  const localPrimaryImage = localProductImages.get(product.image1);
+  return localPrimaryImage
+    ? { ...product, localPrimaryImage, localPrimaryImageSource: product.image1 }
+    : product;
+});
 const sitemapUrls = new Set([`${SITE_ORIGIN}/`]);
 let generatedProductPages = 0;
 
@@ -133,7 +139,7 @@ for (const category of CATEGORIES.filter((item) => item.id)) {
   const categoryProducts = products.filter((product) => product.category === category.id);
   const collectionData = {
     collectionId: category.id,
-    items: categoryProducts.slice(0, collectionPageSize),
+    items: attachLocalLeadImages(categoryProducts.slice(0, collectionPageSize)),
     pages: Math.max(1, Math.ceil(categoryProducts.length / collectionPageSize)),
     total: categoryProducts.length,
   };
@@ -145,9 +151,11 @@ for (const category of CATEGORIES.filter((item) => item.id)) {
     const itemUrl = productPath(product);
     const productUrl = `${SITE_ORIGIN}${itemUrl}`;
     const thumbnailImage = imgpileVariantUrl(product.image1, "sm") || product.image1;
+    const localMobileImage = index < 4 ? localProductImages.get(product.image1) : null;
+    const mobileSource = localMobileImage ? `<source media="(max-width: 767px)" srcset="${escapeHtml(localMobileImage)}" />` : "";
     const loading = index < 4 ? "eager" : "lazy";
     const fetchPriority = index === 0 ? "high" : "auto";
-    const image = product.image1 ? `<img src="${escapeHtml(thumbnailImage)}" alt="${escapeHtml(product.title.trim())} ${productImageType(product)}" width="320" height="320" loading="${loading}" fetchpriority="${fetchPriority}" decoding="async" />` : "";
+    const image = product.image1 ? `<picture>${mobileSource}<img src="${escapeHtml(thumbnailImage)}" alt="${escapeHtml(product.title.trim())} ${productImageType(product)}" width="320" height="320" loading="${loading}" fetchpriority="${fetchPriority}" decoding="async" /></picture>` : "";
     return `<li><a href="${escapeHtml(productUrl)}">${image}<h2>${escapeHtml(product.title.trim())}</h2><p>₹${escapeHtml(product.price)}</p></a></li>`;
   }).join("\n");
   const nav = [...CATEGORIES.filter((item) => item.id !== category.id).map((item) => `<a href="${SITE_ORIGIN}${collectionPath(item.id)}">Shop ${escapeHtml(item.label)}</a>`), `<a href="${SITE_ORIGIN}${collectionPath(RETRO_COLLECTION.id)}">Shop retro and vintage football jerseys</a>`].join(" | ");
@@ -165,7 +173,7 @@ const retroTitle = "Retro & Vintage Football Jerseys in India | Kerala Jersey";
 const retroDescription = RETRO_COLLECTION.description;
 const retroCollectionData = {
   collectionId: RETRO_COLLECTION.id,
-  items: retroProducts.slice(0, collectionPageSize),
+  items: attachLocalLeadImages(retroProducts.slice(0, collectionPageSize)),
   pages: Math.max(1, Math.ceil(retroProducts.length / collectionPageSize)),
   total: retroProducts.length,
 };
@@ -173,9 +181,11 @@ const retroCards = retroProducts.map((product, index) => {
   const itemUrl = productPath(product);
   const productUrl = `${SITE_ORIGIN}${itemUrl}`;
   const thumbnailImage = imgpileVariantUrl(product.image1, "sm") || product.image1;
+  const localMobileImage = index < 4 ? localProductImages.get(product.image1) : null;
+  const mobileSource = localMobileImage ? `<source media="(max-width: 767px)" srcset="${escapeHtml(localMobileImage)}" />` : "";
   const loading = index < 4 ? "eager" : "lazy";
   const fetchPriority = index === 0 ? "high" : "auto";
-  const image = product.image1 ? `<img src="${escapeHtml(thumbnailImage)}" alt="${escapeHtml(product.title.trim())} retro football jersey" width="320" height="320" loading="${loading}" fetchpriority="${fetchPriority}" decoding="async" />` : "";
+  const image = product.image1 ? `<picture>${mobileSource}<img src="${escapeHtml(thumbnailImage)}" alt="${escapeHtml(product.title.trim())} retro football jersey" width="320" height="320" loading="${loading}" fetchpriority="${fetchPriority}" decoding="async" /></picture>` : "";
   return `<li><a href="${escapeHtml(productUrl)}">${image}<h2>${escapeHtml(product.title.trim())}</h2><p>₹${escapeHtml(product.price)}</p></a></li>`;
 }).join("\n");
 const retroBody = `<main><nav aria-label="Breadcrumb"><a href="${SITE_ORIGIN}/">Home</a> / Retro &amp; Vintage jerseys</nav><h1>Retro &amp; Vintage Football Jerseys in India</h1><p>${escapeHtml(retroDescription)}</p><ul>${retroCards}</ul><nav aria-label="Other collections">${CATEGORIES.map((item) => `<a href="${SITE_ORIGIN}${collectionPath(item.id)}">Shop ${escapeHtml(item.label)}</a>`).join(" | ")}</nav></main>`;
