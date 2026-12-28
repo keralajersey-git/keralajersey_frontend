@@ -30,7 +30,7 @@ function setTagContent(html, tagPattern, content) {
 
 function makePage(baseHtml, { title, description, canonical, image, body, schema, productData, collectionData }) {
   let html = baseHtml;
-  html = html.replace(/<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']image["'])(?=[^>]*\bhref=["']\/kerala-hero-mobile\.webp["'])[^>]*\/?\s*>/i, "");
+  html = html.replace(/<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']image["'])[^>]*\/?\s*>/gi, "");
   html = html.replace(/<style id="initial-home-shell-styles">[\s\S]*?<\/style>/i, "");
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
   html = setTagContent(html, /<meta\s+name="description"[^>]*>/i, description);
