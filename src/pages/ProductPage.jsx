@@ -114,7 +114,7 @@ export default function ProductPage() {
   return (
     <main className="min-h-screen bg-[#faf7f2] text-gray-900">
       <nav className="mx-auto flex max-w-6xl gap-2 px-5 py-6 text-sm" aria-label="Breadcrumb">
-        <Link to="/">Home</Link><span aria-hidden="true">/</span>{isRetro ? <Link to={collectionPath(RETRO_COLLECTION.id)}>{RETRO_COLLECTION.label}</Link> : category ? <Link to={collectionPath(category.id)}>{categoryName}</Link> : <span>{categoryName}</span>}<span aria-hidden="true">/</span><span>{currentProduct.title.trim()}</span>
+        <Link to="/">Home</Link><span aria-hidden="true">/</span>{isRetro ? <Link reloadDocument to={collectionPath(RETRO_COLLECTION.id)}>{RETRO_COLLECTION.label}</Link> : category ? <Link reloadDocument to={collectionPath(category.id)}>{categoryName}</Link> : <span>{categoryName}</span>}<span aria-hidden="true">/</span><span>{currentProduct.title.trim()}</span>
       </nav>
       <article className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 md:grid-cols-2">
         <div className="space-y-4">
@@ -139,7 +139,7 @@ export default function ProductPage() {
             <img src="/whatsapp.svg" alt="" aria-hidden="true" className="h-5 w-5" />
             <span>{currentProduct.stock ? "Order through WhatsApp" : "Ask about availability on WhatsApp"}</span>
           </button>
-          {isRetro ? <p className="mt-6"><Link className="underline" to={collectionPath(RETRO_COLLECTION.id)}>Browse retro &amp; vintage football jerseys</Link></p> : category && <p className="mt-6"><Link className="underline" to={collectionPath(category.id)}>Browse more {categoryName.toLowerCase()}</Link></p>}
+          {isRetro ? <p className="mt-6"><Link reloadDocument className="underline" to={collectionPath(RETRO_COLLECTION.id)}>Browse retro &amp; vintage football jerseys</Link></p> : category && <p className="mt-6"><Link reloadDocument className="underline" to={collectionPath(category.id)}>Browse more {categoryName.toLowerCase()}</Link></p>}
         </div>
       </article>
     </main>

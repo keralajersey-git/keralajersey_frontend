@@ -231,7 +231,7 @@ export default function CollectionPage() {
             <p className="text-sm text-gray-600">Showing {visibleProducts.length} of {totalProducts} products</p>
           </div>
         )}
-        <div className="mt-12 flex flex-wrap gap-5 border-t border-gray-300 pt-6">{!isRetroCollection && <Link className="underline" to={collectionPath(RETRO_COLLECTION.id)}>Shop retro &amp; vintage football jerseys</Link>}{CATEGORIES.filter((item) => item.id !== category.id).map((item) => <Link className="underline" key={item.id} to={collectionPath(item.id)}>Shop {item.label}</Link>)}</div>
+        <div className="mt-12 flex flex-wrap gap-5 border-t border-gray-300 pt-6">{!isRetroCollection && <Link reloadDocument className="underline" to={collectionPath(RETRO_COLLECTION.id)}>Shop retro &amp; vintage football jerseys</Link>}{CATEGORIES.filter((item) => item.id !== category.id).map((item) => <Link reloadDocument className="underline" key={item.id} to={collectionPath(item.id)}>Shop {item.label}</Link>)}</div>
       </div>
     </main>
   );

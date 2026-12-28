@@ -147,7 +147,7 @@ for (const category of CATEGORIES.filter((item) => item.id)) {
   const heading = collectionHeading(category);
   const title = collectionTitle(category);
   const description = excerpt(collectionDescription(category));
-  const cards = categoryProducts.map((product, index) => {
+  const cards = categoryProducts.slice(0, collectionPageSize).map((product, index) => {
     const itemUrl = productPath(product);
     const productUrl = `${SITE_ORIGIN}${itemUrl}`;
     const thumbnailImage = imgpileVariantUrl(product.image1, "sm") || product.image1;
@@ -177,7 +177,7 @@ const retroCollectionData = {
   pages: Math.max(1, Math.ceil(retroProducts.length / collectionPageSize)),
   total: retroProducts.length,
 };
-const retroCards = retroProducts.map((product, index) => {
+const retroCards = retroProducts.slice(0, collectionPageSize).map((product, index) => {
   const itemUrl = productPath(product);
   const productUrl = `${SITE_ORIGIN}${itemUrl}`;
   const thumbnailImage = imgpileVariantUrl(product.image1, "sm") || product.image1;

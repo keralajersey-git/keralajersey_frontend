@@ -164,11 +164,11 @@ const Products = ({ externalFilter, setExternalFilter }) => {
           </div>
           <nav className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm" aria-label="Shop collections">
             {CATEGORIES.map((category) => (
-              <Link className="underline underline-offset-4" key={category.id} to={collectionPath(category.id)}>
+              <Link reloadDocument className="underline underline-offset-4" key={category.id} to={collectionPath(category.id)}>
                 {category.id === "jackets" ? "Football jackets & windbreakers" : `${category.label} jerseys`}
               </Link>
             ))}
-            <Link className="underline underline-offset-4" to={collectionPath(RETRO_COLLECTION.id)}>Retro &amp; vintage jerseys</Link>
+            <Link reloadDocument className="underline underline-offset-4" to={collectionPath(RETRO_COLLECTION.id)}>Retro &amp; vintage jerseys</Link>
           </nav>
         </div>
 
