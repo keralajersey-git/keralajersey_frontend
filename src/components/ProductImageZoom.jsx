@@ -5,6 +5,8 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
   const [isOpen, setIsOpen] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const closeButtonRef = useRef(null);
+  const lastImageTapRef = useRef(0);
+  const zoomToggleTimeoutRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -13,6 +15,8 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
     closeButtonRef.current?.focus();
     const closeOnEscape = (event) => {
       if (event.key === "Escape") {
+        window.clearTimeout(zoomToggleTimeoutRef.current);
+        lastImageTapRef.current = 0;
         setIsOpen(false);
         setIsZoomed(false);
       }
@@ -21,12 +25,41 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
+      window.clearTimeout(zoomToggleTimeoutRef.current);
+      lastImageTapRef.current = 0;
     };
   }, [isOpen]);
 
   const closeViewer = () => {
+    window.clearTimeout(zoomToggleTimeoutRef.current);
+    lastImageTapRef.current = 0;
     setIsOpen(false);
     setIsZoomed(false);
+  };
+
+  const handleZoomTap = (event) => {
+    // Keyboard activation should respond immediately; pointer taps get a short
+    // window so two quick taps are treated as one zoom toggle.
+    if (event.detail === 0) {
+      window.clearTimeout(zoomToggleTimeoutRef.current);
+      lastImageTapRef.current = 0;
+      setIsZoomed((zoomed) => !zoomed);
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastImageTapRef.current < 300) {
+      window.clearTimeout(zoomToggleTimeoutRef.current);
+      lastImageTapRef.current = 0;
+      setIsZoomed((zoomed) => !zoomed);
+      return;
+    }
+
+    lastImageTapRef.current = now;
+    zoomToggleTimeoutRef.current = window.setTimeout(() => {
+      setIsZoomed((zoomed) => !zoomed);
+      lastImageTapRef.current = 0;
+    }, 300);
   };
 
   return (
@@ -62,7 +95,7 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
           }}
         >
           <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-6">
-            <p className="text-sm font-medium">Tap the image to {isZoomed ? "fit to screen" : "zoom in"}</p>
+            <p className="text-sm font-medium">Tap or double tap the image to {isZoomed ? "fit to screen" : "zoom in"}</p>
             <button
               ref={closeButtonRef}
               type="button"
@@ -78,7 +111,7 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
               type="button"
               className={`block cursor-zoom-in ${isZoomed ? "mx-auto w-[180vw] max-w-none cursor-zoom-out sm:w-[120vw] md:w-[90vw]" : "h-full w-full cursor-zoom-in"}`}
               aria-label={isZoomed ? "Fit image to screen" : "Zoom in on product image"}
-              onClick={() => setIsZoomed((zoomed) => !zoomed)}
+              onClick={handleZoomTap}
             >
               <img
                 src={src}
