@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { APP_ROUTES } from './constants/routes';
+import HomeLoadingShell from './components/HomeLoadingShell';
 
 const Home = lazy(() => import('./pages/Home'));
 const Admin = lazy(() => import('./pages/Admin'));
@@ -38,6 +39,13 @@ const ROUTE_ELEMENTS = {
   '/admin': <Admin />,
 };
 
+function RouteLoadingFallback() {
+  const { pathname } = useLocation();
+  return pathname === '/'
+    ? <HomeLoadingShell />
+    : <main className="min-h-screen p-8 text-gray-700">Loading page…</main>;
+}
+
 function App() {
   return (
     <Router>
@@ -51,7 +59,7 @@ function App() {
         />
         {/* Content Area */}
         <div className="relative z-10 overflow-x-hidden w-full max-w-screen">
-          <Suspense fallback={<main className="min-h-screen p-8 text-gray-700">Loading page…</main>}>
+          <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
               {/* Routes come from src/constants/routes.js so that every URL in the app
                   also gets a real file in dist/. Adding a <Route> here by hand would

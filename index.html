@@ -13,15 +13,19 @@
     <title>Wear the Jersey. Trend the Culture | Kerala Jersey</title>
     <meta name="description" content="This isn't just fabric, it's the identity of an entire generation legacy. From the stands to the streets, our jerseys turn fans into legends." />
     <style id="initial-home-shell-styles">
-      .initial-home-shell{box-sizing:border-box;min-height:100vh;margin:0 auto;padding:24px 20px 36px;max-width:1180px;background:#faf7f2;color:#111827;font-family:Arial,Helvetica,sans-serif}
-      .initial-home-brand{margin:0;font-size:13px;font-weight:800;letter-spacing:.2em}
-      .initial-home-intro{max-width:720px;margin:clamp(48px,14vh,120px) auto 32px}
-      .initial-home-kicker{margin:0 0 16px;color:#887450;font-size:12px;font-weight:700;letter-spacing:.16em}
-      .initial-home-intro h1{max-width:8ch;margin:0;font-size:clamp(42px,12vw,88px);font-weight:900;line-height:.88;letter-spacing:-.055em}
-      .initial-home-intro p:last-child{max-width:38rem;margin:20px 0 0;color:#4b5563;font-size:16px;line-height:1.6}
-      .initial-home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:720px;margin:0 auto}
-      .initial-home-links a{display:flex;align-items:center;min-height:64px;padding:14px 16px;border:1px solid #d8d2c8;border-radius:8px;background:#fff;color:#111827;font-size:14px;font-weight:700;text-decoration:none}
-      @media(min-width:768px){.initial-home-shell{padding:32px 32px 56px}.initial-home-links{grid-template-columns:repeat(4,minmax(0,1fr))}.initial-home-links a{font-size:13px}}
+      .initial-home-shell{box-sizing:border-box;min-height:100vh;margin:0 auto;padding:16px 0 36px;max-width:1180px;background:#fff;color:#111827;font-family:Arial,Helvetica,sans-serif}
+      .initial-home-brand{margin:0 20px;font-size:13px;font-weight:800;letter-spacing:.2em}
+      .initial-home-hero{display:block;width:100%;aspect-ratio:1/1;margin:12px 0 0;overflow:hidden;background:#f9fafb}
+      .initial-home-hero img{display:block;width:100%;height:100%;object-fit:cover}
+      .initial-home-intro{max-width:720px;margin:28px 20px 24px}
+      .initial-home-kicker{margin:0 0 12px;color:#887450;font-size:12px;font-weight:700;letter-spacing:.16em}
+      .initial-home-intro h1{max-width:12ch;margin:0;font-size:clamp(34px,9vw,72px);font-weight:900;line-height:.9;letter-spacing:-.035em}
+      .initial-home-intro h1 span{display:block}
+      .initial-home-intro h1 span:last-child{color:#c5bbae}
+      .initial-home-intro p:last-child{max-width:38rem;margin:16px 0 0;color:#4b5563;font-size:16px;line-height:1.6}
+      .initial-home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:720px;margin:0 20px}
+      .initial-home-links a{display:flex;align-items:center;min-height:60px;padding:12px 14px;border:1px solid #d8d2c8;border-radius:8px;background:#fff;color:#111827;font-size:14px;font-weight:700;text-decoration:none}
+      @media(min-width:768px){.initial-home-shell{padding:24px 0 56px}.initial-home-brand{margin:0 32px}.initial-home-hero{max-width:720px;max-height:500px;margin:20px auto 0;aspect-ratio:1.44/1}.initial-home-links{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 32px}.initial-home-links a{font-size:13px}}
       @media(max-width:360px){.initial-home-links{grid-template-columns:1fr}.initial-home-links a{min-height:52px}}
     </style>
     <meta name="keywords" content="Kerala football jerseys, premium football jerseys India, football jackets India, football jerseys online India, premium football jackets, Kerala Jersey" />
@@ -68,9 +72,13 @@
     <div id="root">
       <main class="initial-home-shell">
         <p class="initial-home-brand">KERALA JERSEY</p>
+        <picture class="initial-home-hero">
+          <source media="(min-width: 1024px)" srcset="/hero-customs.webp" />
+          <img src="/kerala-hero-mobile-square.webp" width="736" height="736" fetchpriority="high" decoding="async" alt="Kerala football jersey collection" />
+        </picture>
         <section class="initial-home-intro" aria-labelledby="initial-home-heading">
           <p class="initial-home-kicker">PREMIUM FOOTBALL JERSEYS &amp; JACKETS</p>
-          <h1 id="initial-home-heading">WEAR THE JERSEY. TREND THE CULTURE.</h1>
+          <h1 id="initial-home-heading"><span>WEAR THE JERSEY.</span><span>TREND THE CULTURE.</span></h1>
           <p>This isn't just fabric, it's the identity of an entire generation legacy. From the stands to the streets, our jerseys turn fans into legends.</p>
         </section>
         <nav class="initial-home-links" aria-label="Shop collections">

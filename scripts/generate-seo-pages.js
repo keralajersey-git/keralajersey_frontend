@@ -77,6 +77,11 @@ async function getProducts(apiUrl) {
 }
 
 const baseHtml = await readFile(builtIndexPath, "utf8");
+const stylesheetTag = baseHtml.match(/<link\b(?=[^>]*\brel=["']stylesheet["'])[^>]*>/i)?.[0];
+const stylesheetHref = stylesheetTag?.match(/\bhref=["']([^"']+)["']/i)?.[1];
+if (!stylesheetTag || !stylesheetHref) throw new Error("Unable to optimize the homepage: built stylesheet link was not found.");
+const homepageStylesheet = `<link rel="preload" as="style" href="${escapeHtml(stylesheetHref)}" fetchpriority="high" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="${escapeHtml(stylesheetHref)}"></noscript>`;
+await writeFile(builtIndexPath, baseHtml.replace(stylesheetTag, homepageStylesheet), "utf8");
 const apiUrl = await getApiUrl();
 const products = await getProducts(apiUrl);
 const localProductImages = new Map();
