@@ -9,6 +9,7 @@ const root = process.cwd();
 const distDir = path.join(root, "dist");
 const builtIndexPath = path.join(distDir, "index.html");
 const envFile = path.join(root, ".env.production");
+const collectionPageSize = 12;
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -27,7 +28,7 @@ function setTagContent(html, tagPattern, content) {
   });
 }
 
-function makePage(baseHtml, { title, description, canonical, image, body, schema, productData }) {
+function makePage(baseHtml, { title, description, canonical, image, body, schema, productData, collectionData }) {
   let html = baseHtml;
   html = html.replace(/<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']image["'])(?=[^>]*\bhref=["']\/kerala-hero-mobile\.webp["'])[^>]*\/?\s*>/i, "");
   html = html.replace(/<style id="initial-home-shell-styles">[\s\S]*?<\/style>/i, "");
@@ -43,8 +44,9 @@ function makePage(baseHtml, { title, description, canonical, image, body, schema
   html = html.replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(canonical)}" />`);
   const schemaScript = `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>`;
   const initialProductScript = productData ? `<script id="initial-product-data" type="application/json">${JSON.stringify(productData).replace(/</g, "\\u003c")}</script>` : "";
+  const initialCollectionScript = collectionData ? `<script id="initial-collection-data" type="application/json">${JSON.stringify(collectionData).replace(/</g, "\\u003c")}</script>` : "";
   html = html.replace(/<div id="root">[\s\S]*?<\/div>/i, `<div id="root">${body}</div>`);
-  return html.replace("</head>", `${schemaScript}\n${initialProductScript}\n  </head>`);
+  return html.replace("</head>", `${schemaScript}\n${initialProductScript}\n${initialCollectionScript}\n  </head>`);
 }
 
 async function getApiUrl() {
@@ -83,15 +85,23 @@ let generatedProductPages = 0;
 for (const category of CATEGORIES.filter((item) => item.id)) {
   const canonical = `${SITE_ORIGIN}${collectionPath(category.id)}`;
   const categoryProducts = products.filter((product) => product.category === category.id);
+  const collectionData = {
+    collectionId: category.id,
+    items: categoryProducts.slice(0, collectionPageSize),
+    pages: Math.max(1, Math.ceil(categoryProducts.length / collectionPageSize)),
+    total: categoryProducts.length,
+  };
   sitemapUrls.add(canonical);
   const heading = collectionHeading(category);
   const title = collectionTitle(category);
   const description = excerpt(collectionDescription(category));
-  const cards = categoryProducts.map((product) => {
+  const cards = categoryProducts.map((product, index) => {
     const itemUrl = productPath(product);
     const productUrl = `${SITE_ORIGIN}${itemUrl}`;
     const thumbnailImage = imgpileVariantUrl(product.image1, "sm") || product.image1;
-    const image = product.image1 ? `<img src="${escapeHtml(thumbnailImage)}" alt="${escapeHtml(product.title.trim())} ${productImageType(product)}" width="320" loading="lazy" decoding="async" />` : "";
+    const loading = index < 4 ? "eager" : "lazy";
+    const fetchPriority = index === 0 ? "high" : "auto";
+    const image = product.image1 ? `<img src="${escapeHtml(thumbnailImage)}" alt="${escapeHtml(product.title.trim())} ${productImageType(product)}" width="320" height="320" loading="${loading}" fetchpriority="${fetchPriority}" decoding="async" />` : "";
     return `<li><a href="${escapeHtml(productUrl)}">${image}<h2>${escapeHtml(product.title.trim())}</h2><p>₹${escapeHtml(product.price)}</p></a></li>`;
   }).join("\n");
   const nav = [...CATEGORIES.filter((item) => item.id !== category.id).map((item) => `<a href="${SITE_ORIGIN}${collectionPath(item.id)}">Shop ${escapeHtml(item.label)}</a>`), `<a href="${SITE_ORIGIN}${collectionPath(RETRO_COLLECTION.id)}">Shop retro and vintage football jerseys</a>`].join(" | ");
@@ -100,25 +110,33 @@ for (const category of CATEGORIES.filter((item) => item.id)) {
   const schema = { "@context": "https://schema.org", "@type": "CollectionPage", name: heading, description, url: canonical, isPartOf: { "@type": "WebSite", name: "Kerala Jersey", url: `${SITE_ORIGIN}/` } };
   const file = path.join(distDir, "collections", slugify(category.id), "index.html");
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, makePage(baseHtml, { title, description, canonical, image: `${SITE_ORIGIN}/kerala-jersey-og.jpg`, body, schema }));
+  await writeFile(file, makePage(baseHtml, { title, description, canonical, image: `${SITE_ORIGIN}/kerala-jersey-og.jpg`, body, schema, collectionData }));
 }
 
 const retroProducts = products.filter(isRetroProduct);
 const retroCanonical = `${SITE_ORIGIN}${collectionPath(RETRO_COLLECTION.id)}`;
 const retroTitle = "Retro & Vintage Football Jerseys in India | Kerala Jersey";
 const retroDescription = RETRO_COLLECTION.description;
-const retroCards = retroProducts.map((product) => {
+const retroCollectionData = {
+  collectionId: RETRO_COLLECTION.id,
+  items: retroProducts.slice(0, collectionPageSize),
+  pages: Math.max(1, Math.ceil(retroProducts.length / collectionPageSize)),
+  total: retroProducts.length,
+};
+const retroCards = retroProducts.map((product, index) => {
   const itemUrl = productPath(product);
   const productUrl = `${SITE_ORIGIN}${itemUrl}`;
   const thumbnailImage = imgpileVariantUrl(product.image1, "sm") || product.image1;
-  const image = product.image1 ? `<img src="${escapeHtml(thumbnailImage)}" alt="${escapeHtml(product.title.trim())} retro football jersey" width="320" loading="lazy" decoding="async" />` : "";
+  const loading = index < 4 ? "eager" : "lazy";
+  const fetchPriority = index === 0 ? "high" : "auto";
+  const image = product.image1 ? `<img src="${escapeHtml(thumbnailImage)}" alt="${escapeHtml(product.title.trim())} retro football jersey" width="320" height="320" loading="${loading}" fetchpriority="${fetchPriority}" decoding="async" />` : "";
   return `<li><a href="${escapeHtml(productUrl)}">${image}<h2>${escapeHtml(product.title.trim())}</h2><p>₹${escapeHtml(product.price)}</p></a></li>`;
 }).join("\n");
 const retroBody = `<main><nav aria-label="Breadcrumb"><a href="${SITE_ORIGIN}/">Home</a> / Retro &amp; Vintage jerseys</nav><h1>Retro &amp; Vintage Football Jerseys in India</h1><p>${escapeHtml(retroDescription)}</p><ul>${retroCards}</ul><nav aria-label="Other collections">${CATEGORIES.map((item) => `<a href="${SITE_ORIGIN}${collectionPath(item.id)}">Shop ${escapeHtml(item.label)}</a>`).join(" | ")}</nav></main>`;
 const retroSchema = { "@context": "https://schema.org", "@type": "CollectionPage", name: "Retro & Vintage Football Jerseys in India", description: retroDescription, url: retroCanonical, isPartOf: { "@type": "WebSite", name: "Kerala Jersey", url: `${SITE_ORIGIN}/` }, mainEntity: { "@type": "ItemList", numberOfItems: retroProducts.length, itemListElement: retroProducts.map((product, index) => ({ "@type": "ListItem", position: index + 1, url: `${SITE_ORIGIN}${productPath(product)}`, name: product.title.trim() })) } };
 const retroFile = path.join(distDir, "collections", slugify(RETRO_COLLECTION.id), "index.html");
 await mkdir(path.dirname(retroFile), { recursive: true });
-await writeFile(retroFile, makePage(baseHtml, { title: retroTitle, description: retroDescription, canonical: retroCanonical, image: `${SITE_ORIGIN}/kerala-jersey-og.jpg`, body: retroBody, schema: retroSchema }));
+await writeFile(retroFile, makePage(baseHtml, { title: retroTitle, description: retroDescription, canonical: retroCanonical, image: `${SITE_ORIGIN}/kerala-jersey-og.jpg`, body: retroBody, schema: retroSchema, collectionData: retroCollectionData }));
 sitemapUrls.add(retroCanonical);
 
 for (const product of products) {

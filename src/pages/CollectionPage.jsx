@@ -20,6 +20,19 @@ import {
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const PAGE_SIZE = 12;
 
+const getInitialCollectionData = () => {
+  const dataTag = document.getElementById("initial-collection-data");
+  if (!dataTag) return null;
+  try {
+    const data = JSON.parse(dataTag.textContent || "null");
+    return data && typeof data.collectionId === "string" && Array.isArray(data.items)
+      ? data
+      : null;
+  } catch {
+    return null;
+  }
+};
+
 const getCollectionParams = (page, category, isRetroCollection) => {
   const params = new URLSearchParams({
     page: String(page),
@@ -36,12 +49,16 @@ export default function CollectionPage() {
   const category = isRetroCollection
     ? RETRO_COLLECTION
     : CATEGORIES.find((item) => slugify(item.id) === categorySlug);
-  const [products, setProducts] = useState([]);
-  const [loadedCategoryId, setLoadedCategoryId] = useState(null);
+  const [initialCollectionData] = useState(getInitialCollectionData);
+  const initialCollection = initialCollectionData?.collectionId === category?.id
+    ? initialCollectionData
+    : null;
+  const [products, setProducts] = useState(() => initialCollection?.items ?? []);
+  const [loadedCategoryId, setLoadedCategoryId] = useState(() => initialCollection?.collectionId ?? null);
   const [failedCategoryId, setFailedCategoryId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalPages, setTotalPages] = useState(() => Math.max(1, Number(initialCollection?.pages) || 1));
+  const [totalProducts, setTotalProducts] = useState(() => Number(initialCollection?.total) || 0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const requestIdRef = useRef(0);
@@ -54,12 +71,15 @@ export default function CollectionPage() {
     if (!category) return undefined;
     let active = true;
     const requestId = ++requestIdRef.current;
-    setProducts([]);
-    setLoadedCategoryId(null);
+    const cachedCollection = initialCollectionData?.collectionId === category.id
+      ? initialCollectionData
+      : null;
+    setProducts(cachedCollection?.items ?? []);
+    setLoadedCategoryId(cachedCollection?.collectionId ?? null);
     setFailedCategoryId(null);
     setCurrentPage(1);
-    setTotalPages(1);
-    setTotalProducts(0);
+    setTotalPages(Math.max(1, Number(cachedCollection?.pages) || 1));
+    setTotalProducts(Number(cachedCollection?.total) || 0);
     setLoadingMore(false);
     setLoadMoreFailed(false);
 
@@ -94,7 +114,7 @@ export default function CollectionPage() {
     return () => {
       active = false;
     };
-  }, [category, isRetroCollection]);
+  }, [category, isRetroCollection, initialCollectionData]);
 
   const handleLoadMore = async () => {
     if (!category || loadingMore || currentPage >= totalPages) return;
@@ -164,14 +184,15 @@ export default function CollectionPage() {
         {failed && <p role="alert">We couldn’t load this collection right now. Please try again shortly.</p>}
         {!loading && !failed && visibleProducts.length === 0 && <p>No products are currently listed in this collection.</p>}
         <ul className="grid list-none grid-cols-2 gap-5 p-0 sm:grid-cols-3 lg:grid-cols-4">
-          {visibleProducts.map((product) => (
+          {visibleProducts.map((product, index) => (
             <li key={product.$id || product.id} className="overflow-hidden rounded-lg border border-[#e5e1da] bg-white shadow-sm">
               {product.image1 && (
                 <Link className="block" to={productPath(product)} state={{ product }}>
                   <ResponsiveProductImage
                     src={product.image1}
                     alt={`${product.title} ${productImageType(product)}`}
-                    loading="lazy"
+                    loading={index < 4 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
                     decoding="async"
                     mobileSize="sm"
                     className="aspect-square w-full object-cover"
