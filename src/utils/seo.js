@@ -33,6 +33,12 @@ export const imgpileVariantUrl = (imageUrl, size) => {
     return null;
   }
 };
+export const localProductImageUrl = (imageUrl) => {
+  const variantUrl = imgpileVariantUrl(imageUrl, "md");
+  if (!variantUrl) return null;
+  const filename = new URL(variantUrl).pathname.split("/").pop();
+  return filename ? `/product-images/${filename}` : null;
+};
 export const jacketProductDescription = (product) =>
   `Shop ${String(product?.title || "Football jacket").trim().replace(/\s+/g, " ")} at Kerala Jersey. Check the listed price of ₹${product?.price} and current stock. Browse football jackets and windbreakers in India.`;
 export const slugify = (value = "") =>

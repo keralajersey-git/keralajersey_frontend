@@ -29,6 +29,7 @@ export default function ProductPage() {
   const sizeError = sizeErrorProductId === id;
   const currentProduct = matchesProductId(product, id) ? product : matchesProductId(linkedProduct, id) ? linkedProduct : null;
   const productImages = currentProduct ? [currentProduct.image1, currentProduct.image2, currentProduct.image3].filter(Boolean) : [];
+  const localMobileImage = currentProduct?.localPrimaryImageSource === productImages[0] ? currentProduct.localPrimaryImage : null;
 
   useEffect(() => {
     let active = true;
@@ -40,7 +41,12 @@ export default function ProductPage() {
       })
       .then((data) => {
         if (active) {
-          setProduct(data);
+          setProduct({
+            ...data,
+            ...(cachedProduct?.image1 === data.image1 && cachedProduct.localPrimaryImage
+              ? { localPrimaryImage: cachedProduct.localPrimaryImage, localPrimaryImageSource: data.image1 }
+              : {}),
+          });
           setFailedId(null);
         }
       })
@@ -63,7 +69,7 @@ export default function ProductPage() {
       title,
       description,
       path,
-      image: currentProduct.image1 || currentProduct.image2 || currentProduct.image3 || `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`,
+      image: localMobileImage ? `${SITE_ORIGIN}${localMobileImage}` : currentProduct.image1 || currentProduct.image2 || currentProduct.image3 || `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`,
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "Product",
@@ -82,7 +88,7 @@ export default function ProductPage() {
         },
       },
     });
-  }, [currentProduct]);
+  }, [currentProduct, localMobileImage]);
 
   if (!currentProduct && failedId !== id) return <main className="min-h-screen p-8 text-gray-700">Loading product…</main>;
   if (!currentProduct) return <main className="min-h-screen p-8 text-gray-900"><h1 className="text-3xl font-bold">Product unavailable</h1><p className="mt-3">This product may no longer be listed.</p><Link className="mt-6 inline-block underline" to="/">Browse Kerala Jersey</Link></main>;
@@ -112,7 +118,7 @@ export default function ProductPage() {
       </nav>
       <article className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 md:grid-cols-2">
         <div className="space-y-4">
-          {productImages[0] && <div className={`${productImageAspect} overflow-hidden rounded-lg bg-white`}><ProductImageZoom className="h-full w-full object-contain" src={productImages[0]} alt={`${currentProduct.title.trim()} ${productImageType(currentProduct)}`} fetchPriority="high" loading="eager" decoding="async" mobileSize="md" /></div>}
+          {productImages[0] && <div className={`${productImageAspect} overflow-hidden rounded-lg bg-white`}><ProductImageZoom className="h-full w-full object-contain" src={productImages[0]} mobileSrc={localMobileImage} alt={`${currentProduct.title.trim()} ${productImageType(currentProduct)}`} fetchPriority="high" loading="eager" decoding="async" mobileSize="md" /></div>}
           <div className="grid grid-cols-2 gap-4">{productImages.slice(1).map((image) => <div key={image} className={`${productImageAspect} overflow-hidden rounded-lg bg-white`}><ProductImageZoom className="h-full w-full object-contain" src={image} alt={`${currentProduct.title.trim()} ${isJacket ? "jacket" : "jersey"} detail`} loading="lazy" fetchPriority="low" decoding="async" mobileSize="md" /></div>)}</div>
         </div>
         <div className="self-start md:sticky md:top-8">

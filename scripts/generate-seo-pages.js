@@ -3,7 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import { CATEGORIES } from "../src/constants/categories.js";
 import { CLIENT_ONLY_ROUTES } from "../src/constants/routes.js";
-import { collectionPath, productPath, SITE_ORIGIN, slugify, RETRO_COLLECTION, isRetroProduct, isJacketProduct, retroProductTitle, retroProductDescription, jacketProductDescription, collectionHeading, collectionTitle, collectionDescription, collectionCategoryLabel, productImageType, imgpileVariantUrl } from "../src/utils/seo.js";
+import { collectionPath, productPath, SITE_ORIGIN, slugify, RETRO_COLLECTION, isRetroProduct, isJacketProduct, retroProductTitle, retroProductDescription, jacketProductDescription, collectionHeading, collectionTitle, collectionDescription, collectionCategoryLabel, productImageType, imgpileVariantUrl, localProductImageUrl } from "../src/utils/seo.js";
 
 const root = process.cwd();
 const distDir = path.join(root, "dist");
@@ -79,6 +79,30 @@ async function getProducts(apiUrl) {
 const baseHtml = await readFile(builtIndexPath, "utf8");
 const apiUrl = await getApiUrl();
 const products = await getProducts(apiUrl);
+const localProductImages = new Map();
+const primaryImageUrls = [...new Set(products.map((product) => product.image1).filter(Boolean))];
+let nextImageIndex = 0;
+await Promise.all(Array.from({ length: 12 }, async () => {
+  while (nextImageIndex < primaryImageUrls.length) {
+    const imageUrl = primaryImageUrls[nextImageIndex++];
+    const localUrl = localProductImageUrl(imageUrl);
+    const variantUrl = imgpileVariantUrl(imageUrl, "md");
+    if (!localUrl || !variantUrl) continue;
+    try {
+      const response = await fetch(variantUrl, { signal: AbortSignal.timeout(20000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (!bytes.length || bytes.length > 5_000_000) throw new Error("Unexpected image size");
+      const outputPath = path.join(distDir, localUrl.slice(1));
+      await mkdir(path.dirname(outputPath), { recursive: true });
+      await writeFile(outputPath, bytes);
+      localProductImages.set(imageUrl, localUrl);
+    } catch (error) {
+      console.warn(`Using the original product image for ${imageUrl}: ${error.message}`);
+    }
+  }
+}));
+console.log(`Cached ${localProductImages.size} of ${primaryImageUrls.length} lead product images on the site.`);
 const sitemapUrls = new Set([`${SITE_ORIGIN}/`]);
 let generatedProductPages = 0;
 
@@ -154,10 +178,11 @@ for (const product of products) {
   const title = retroProduct ? retroProductTitle(product) : `${product.title.trim()} | Kerala Jersey`;
   const description = excerpt(seoDescription);
   const images = [product.image1, product.image2, product.image3].filter(Boolean);
+  const localPrimaryImage = localProductImages.get(images[0]);
   const productCollectionHref = retroProduct ? collectionPath(RETRO_COLLECTION.id) : category ? collectionPath(category.id) : "/";
   const productTitle = escapeHtml(product.title.trim());
   const productImageAspect = retroProduct ? "aspect-square" : "aspect-[3/4]";
-  const mobilePrimaryImage = imgpileVariantUrl(images[0], "md");
+  const mobilePrimaryImage = localPrimaryImage || imgpileVariantUrl(images[0], "md");
   const primaryImageSource = mobilePrimaryImage ? `<source media="(max-width: 767px)" srcset="${escapeHtml(mobilePrimaryImage)}" />` : "";
   const primaryImageMarkup = images[0] ? `<div class="${productImageAspect} overflow-hidden rounded-lg bg-white"><picture class="block h-full w-full">${primaryImageSource}<img class="h-full w-full object-contain" src="${escapeHtml(images[0])}" alt="${productTitle} ${productImageType(product)}" fetchpriority="high" loading="eager" decoding="async" /></picture></div>` : "";
   const detailImageMarkup = images.slice(1).map((url) => {
@@ -175,7 +200,9 @@ for (const product of products) {
   const schema = { "@context": "https://schema.org", "@type": "Product", name: product.title.trim(), description, image: images, sku: id, ...(category ? { category: categoryLabel } : {}), brand: { "@type": "Brand", name: "Kerala Jersey" }, offers: { "@type": "Offer", url: canonical, priceCurrency: "INR", price: String(product.price), availability: product.stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } };
   const file = path.join(distDir, "products", productSlug, encodeURIComponent(id), "index.html");
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, makePage(baseHtml, { title, description, canonical, image: images[0] || `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`, body, schema, productData: product }));
+  const productData = localPrimaryImage ? { ...product, localPrimaryImage, localPrimaryImageSource: images[0] } : product;
+  const socialImage = localPrimaryImage ? `${SITE_ORIGIN}${localPrimaryImage}` : images[0] || `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`;
+  await writeFile(file, makePage(baseHtml, { title, description, canonical, image: socialImage, body, schema, productData }));
   sitemapUrls.add(canonical);
   generatedProductPages += 1;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import ResponsiveProductImage from "./ResponsiveProductImage";
 
-export default function ProductImageZoom({ src, alt, className, mobileSize = "md", fetchPriority, loading = "lazy", decoding = "async" }) {
+export default function ProductImageZoom({ src, alt, className, mobileSize = "md", mobileSrc, fetchPriority, loading = "lazy", decoding = "async" }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const closeButtonRef = useRef(null);
@@ -102,6 +102,7 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
         <ResponsiveProductImage
           className={className}
           src={src}
+          mobileSrc={mobileSrc}
           alt={alt}
           mobileSize={mobileSize}
           fetchPriority={fetchPriority}
