@@ -7,6 +7,8 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
   const closeButtonRef = useRef(null);
   const lastImageTapRef = useRef(0);
   const zoomToggleTimeoutRef = useRef(null);
+  const lastThumbnailTapRef = useRef(0);
+  const thumbnailTapTimeoutRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -29,6 +31,8 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
       lastImageTapRef.current = 0;
     };
   }, [isOpen]);
+
+  useEffect(() => () => window.clearTimeout(thumbnailTapTimeoutRef.current), []);
 
   const closeViewer = () => {
     window.clearTimeout(zoomToggleTimeoutRef.current);
@@ -62,13 +66,38 @@ export default function ProductImageZoom({ src, alt, className, mobileSize = "md
     }, 300);
   };
 
+  const handleThumbnailPointerUp = (event) => {
+    if (event.pointerType === "mouse") {
+      setIsOpen(true);
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastThumbnailTapRef.current < 320) {
+      window.clearTimeout(thumbnailTapTimeoutRef.current);
+      lastThumbnailTapRef.current = 0;
+      setIsZoomed(true);
+      setIsOpen(true);
+      return;
+    }
+
+    lastThumbnailTapRef.current = now;
+    thumbnailTapTimeoutRef.current = window.setTimeout(() => {
+      setIsOpen(true);
+      lastThumbnailTapRef.current = 0;
+    }, 320);
+  };
+
   return (
     <>
       <button
         type="button"
         className="group relative block h-full w-full cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c7a46a] focus-visible:ring-inset"
         aria-label={`Open full-size image to zoom: ${alt}`}
-        onClick={() => setIsOpen(true)}
+        onClick={(event) => {
+          if (event.detail === 0) setIsOpen(true);
+        }}
+        onPointerUp={handleThumbnailPointerUp}
       >
         <ResponsiveProductImage
           className={className}
