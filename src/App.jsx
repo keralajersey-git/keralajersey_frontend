@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import Home from './pages/Home';
 import { APP_ROUTES } from './constants/routes';
 
+const Home = lazy(() => import('./pages/Home'));
 const Admin = lazy(() => import('./pages/Admin'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 const CollectionPage = lazy(() => import('./pages/CollectionPage'));
