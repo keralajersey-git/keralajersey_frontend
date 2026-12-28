@@ -63,7 +63,7 @@ export default function ProductPage() {
       title,
       description,
       path,
-      image: currentProduct.image1 || currentProduct.image2 || currentProduct.image3 || `${SITE_ORIGIN}/kerala-jersey-og.jpg`,
+      image: currentProduct.image1 || currentProduct.image2 || currentProduct.image3 || `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`,
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "Product",

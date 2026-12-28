@@ -154,7 +154,7 @@ export default function CollectionPage() {
       title: isRetroCollection ? "Retro & Vintage Football Jerseys in India | Kerala Jersey" : collectionTitle(category),
       description,
       path,
-      image: `${SITE_ORIGIN}/kerala-jersey-og.jpg`,
+      image: `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`,
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "CollectionPage",

@@ -110,7 +110,7 @@ for (const category of CATEGORIES.filter((item) => item.id)) {
   const schema = { "@context": "https://schema.org", "@type": "CollectionPage", name: heading, description, url: canonical, isPartOf: { "@type": "WebSite", name: "Kerala Jersey", url: `${SITE_ORIGIN}/` } };
   const file = path.join(distDir, "collections", slugify(category.id), "index.html");
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, makePage(baseHtml, { title, description, canonical, image: `${SITE_ORIGIN}/kerala-jersey-og.jpg`, body, schema, collectionData }));
+  await writeFile(file, makePage(baseHtml, { title, description, canonical, image: `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`, body, schema, collectionData }));
 }
 
 const retroProducts = products.filter(isRetroProduct);
@@ -136,7 +136,7 @@ const retroBody = `<main><nav aria-label="Breadcrumb"><a href="${SITE_ORIGIN}/">
 const retroSchema = { "@context": "https://schema.org", "@type": "CollectionPage", name: "Retro & Vintage Football Jerseys in India", description: retroDescription, url: retroCanonical, isPartOf: { "@type": "WebSite", name: "Kerala Jersey", url: `${SITE_ORIGIN}/` }, mainEntity: { "@type": "ItemList", numberOfItems: retroProducts.length, itemListElement: retroProducts.map((product, index) => ({ "@type": "ListItem", position: index + 1, url: `${SITE_ORIGIN}${productPath(product)}`, name: product.title.trim() })) } };
 const retroFile = path.join(distDir, "collections", slugify(RETRO_COLLECTION.id), "index.html");
 await mkdir(path.dirname(retroFile), { recursive: true });
-await writeFile(retroFile, makePage(baseHtml, { title: retroTitle, description: retroDescription, canonical: retroCanonical, image: `${SITE_ORIGIN}/kerala-jersey-og.jpg`, body: retroBody, schema: retroSchema, collectionData: retroCollectionData }));
+  await writeFile(retroFile, makePage(baseHtml, { title: retroTitle, description: retroDescription, canonical: retroCanonical, image: `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`, body: retroBody, schema: retroSchema, collectionData: retroCollectionData }));
 sitemapUrls.add(retroCanonical);
 
 for (const product of products) {
@@ -175,7 +175,7 @@ for (const product of products) {
   const schema = { "@context": "https://schema.org", "@type": "Product", name: product.title.trim(), description, image: images, sku: id, ...(category ? { category: categoryLabel } : {}), brand: { "@type": "Brand", name: "Kerala Jersey" }, offers: { "@type": "Offer", url: canonical, priceCurrency: "INR", price: String(product.price), availability: product.stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } };
   const file = path.join(distDir, "products", productSlug, encodeURIComponent(id), "index.html");
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, makePage(baseHtml, { title, description, canonical, image: images[0] || `${SITE_ORIGIN}/kerala-jersey-og.jpg`, body, schema, productData: product }));
+  await writeFile(file, makePage(baseHtml, { title, description, canonical, image: images[0] || `${SITE_ORIGIN}/kerala-jersey-og-optimized.jpg`, body, schema, productData: product }));
   sitemapUrls.add(canonical);
   generatedProductPages += 1;
 }

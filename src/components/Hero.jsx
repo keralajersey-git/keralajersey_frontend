@@ -14,7 +14,7 @@ import { CATEGORIES, SUB_CATEGORIES } from "../constants/categories";
 const Hero = ({ onSelectQuality }) => {
   const images = [
     "/hero-customs.webp",
-    "/kerala-hero-mobile.webp",
+    "/kerala-hero-mobile-square.webp",
     "/hero-sports.webp",
     "/hero-sports.webp",
   ];
