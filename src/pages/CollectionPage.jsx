@@ -15,6 +15,7 @@ import {
   collectionTitle,
   collectionDescription,
   productImageType,
+  imgpileVariantUrl,
 } from "../utils/seo";
 
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -201,7 +202,7 @@ export default function CollectionPage() {
               {product.image1 && (
                 <Link className="block" to={productPath(product)} state={{ product }}>
                   <ResponsiveProductImage
-                    src={product.image1}
+                    src={imgpileVariantUrl(product.image1, "sm") || product.image1}
                     alt={`${product.title} ${productImageType(product)}`}
                     mobileSrc={index < 4 && product.localPrimaryImageSource === product.image1 ? product.localPrimaryImage : undefined}
                     loading={index < 4 ? "eager" : "lazy"}
